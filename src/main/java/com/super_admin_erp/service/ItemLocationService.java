@@ -797,6 +797,7 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -809,6 +810,7 @@ import com.super_admin_erp.dto.ItemDetailsDto;
 import com.super_admin_erp.dto.ItemLocationRequestDto;
 import com.super_admin_erp.dto.ItemLocationResponseDto;
 import com.super_admin_erp.dto.ItemStatusSummary;
+import com.super_admin_erp.dto.JobWorkSummaryDto;
 import com.super_admin_erp.dto.OemWorkResponseDto;
 import com.super_admin_erp.dto.OemWorkUpdateDto;
 import com.super_admin_erp.dto.SerialStatusUpdate;
@@ -817,6 +819,8 @@ import com.super_admin_erp.model.AnalysisPo;
 import com.super_admin_erp.model.CustomerMaster;
 import com.super_admin_erp.model.CustomerOfficeMaster;
 import com.super_admin_erp.model.Engineer;
+import com.super_admin_erp.model.EngineerJobWorkAssignment;
+import com.super_admin_erp.model.EngineerJobWorkId;
 import com.super_admin_erp.model.GeneratePo;
 import com.super_admin_erp.model.Installation;
 import com.super_admin_erp.model.InstallationId;
@@ -831,6 +835,7 @@ import com.super_admin_erp.model.Stock;
 import com.super_admin_erp.repository.AnalysisJobWorkRepository;
 import com.super_admin_erp.repository.AnalysisPoRepository;
 import com.super_admin_erp.repository.CustomerOfficeMasterRepository;
+import com.super_admin_erp.repository.EngineerJobWorkAssignmentRepository;
 import com.super_admin_erp.repository.EngineerRepository;
 import com.super_admin_erp.repository.InstallationRepository;
 import com.super_admin_erp.repository.IrUploadRepository;
@@ -914,118 +919,217 @@ public class ItemLocationService {
     // ============================================================
     // 3️⃣ Save Engineer Assignment + Mark Serials as NOT_DONE
     // ============================================================
-@Transactional
-public Map<String, Object> saveEngineerAssignment(
-        String poNumber,
-        String customerId,
-        String customerOfficeId,
-        String engineerId,
-        LocalDate fromDate,
-        LocalDate toDate,
-        boolean forceAssign   // NEW PARAM
-) {
+//@Transactional
+//public Map<String, Object> saveEngineerAssignment(
+//        String poNumber,
+//        String customerId,
+//        String customerOfficeId,
+//        String engineerId,
+//        LocalDate fromDate,
+//        LocalDate toDate,
+//        boolean forceAssign,   // NEW PARAM
+//        List<String> jobWorkIds
+//) {
+//
+//    Map<String, Object> response = new HashMap<>();
+//
+//    // -------------------------------
+//    // BASIC VALIDATIONS
+//    // -------------------------------
+//    if (poNumber == null || engineerId == null || customerOfficeId == null) {
+//        response.put("status", "error");
+//        response.put("message", "Missing required fields: PO number, Engineer ID, or Office ID.");
+//        return response;
+//    }
+//
+//    if (customerId == null || customerId.trim().isEmpty()) {
+//        customerId = "CUST01";
+//    }
+//
+//    // -------------------------------
+//    // CHECK: Already assigned to same PO + office
+//    // -------------------------------
+//    boolean existsForSamePO =
+//            assignmentRepository.existsByIdPoNumberAndIdOfficeAddressIdAndIdEngineerId(
+//                    poNumber, customerOfficeId, engineerId
+//            );
+//
+//    if (existsForSamePO) {
+//        response.put("status", "info");
+//        response.put("message", "This engineer is already assigned to this PO and location.");
+//        return response;
+//    }
+//
+//    // -------------------------------
+//    // CHECK: Date Conflicts
+//    // -------------------------------
+//    List<ItemEngineerAssignment> conflicts =
+//            assignmentRepository.findAssignmentsByEngineerBetweenDates(engineerId, fromDate, toDate);
+//
+//    if (!conflicts.isEmpty() && !forceAssign) {
+//        // 🚨 Ask frontend for confirmation
+//        response.put("status", "confirm");
+//        response.put("message",
+//                "This engineer is already assigned on one or more selected dates. Do you want to continue?");
+//        return response;
+//    }
+//
+//    // -------------------------------
+//    // GENERATE DATE RANGE
+//    // -------------------------------
+//    List<LocalDate> assignDates = new ArrayList<>();
+//    LocalDate current = fromDate;
+//
+//    while (!current.isAfter(toDate)) {
+//        assignDates.add(current);
+//        current = current.plusDays(1);
+//    }
+//
+//    // -------------------------------
+//    // SAVE ASSIGNMENT FOR EACH DATE
+//    // -------------------------------
+//    for (LocalDate assignDate : assignDates) {
+//
+//        ItemEngineerAssignmentId id =
+//                new ItemEngineerAssignmentId(
+//                        poNumber,
+//                        customerOfficeId,
+//                        engineerId,
+//                        customerId,
+//                        assignDate
+//                );
+//
+//        if (!assignmentRepository.existsById(id)) {
+//            ItemEngineerAssignment assignment = new ItemEngineerAssignment();
+//            assignment.setId(id);
+//            assignment.setAllocated(true);
+//            assignment.setRemarks("Engineer assigned successfully");
+//
+//            assignmentRepository.save(assignment);
+//        }
+//    }
+//
+//    assignmentRepository.flush();
+//
+//    // -------------------------------
+//    // UPDATE SERIAL STATUS → NOT_DONE (except REFERRED_TO_OEM)
+//    // -------------------------------
+//    try {
+//        int updated = itemLocationRepository.markNullSerialsAsNotDone(poNumber, customerOfficeId);
+//        System.out.println("✅ Updated serials to NOT_DONE: " + updated);
+//    } catch (Exception e) {
+//        System.err.println("⚠ Error updating serial statuses");
+//        e.printStackTrace();
+//    }
+//
+//    // -------------------------------
+//    // FINAL SUCCESS RESPONSE
+//    // -------------------------------
+//    response.put("status", "success");
+//    response.put("message", forceAssign
+//            ? "Engineer assigned successfully (forced assignment)."
+//            : "Engineer assigned successfully.");
+//
+//    return response;
+//}
+//[[[[[[[[[[[[[commented on Jan 1 2026]]]]]]]]]]]]]
+    
+    @Autowired
+    private EngineerJobWorkAssignmentRepository jobWorkAssignmentRepository;
+    
+    @Transactional
+    public Map<String, Object> saveEngineerAssignment(
+            String poNumber,
+            String customerId,
+            String customerOfficeId,
+            List<String> engineerIds,
+            LocalDate fromDate,
+            LocalDate toDate,
+            boolean forceAssign,
+            List<String> jobWorkIds
+    ) {
+        Map<String, Object> response = new HashMap<>();
 
-    Map<String, Object> response = new HashMap<>();
-
-    // -------------------------------
-    // BASIC VALIDATIONS
-    // -------------------------------
-    if (poNumber == null || engineerId == null || customerOfficeId == null) {
-        response.put("status", "error");
-        response.put("message", "Missing required fields: PO number, Engineer ID, or Office ID.");
-        return response;
-    }
-
-    if (customerId == null || customerId.trim().isEmpty()) {
-        customerId = "CUST01";
-    }
-
-    // -------------------------------
-    // CHECK: Already assigned to same PO + office
-    // -------------------------------
-    boolean existsForSamePO =
-            assignmentRepository.existsByIdPoNumberAndIdOfficeAddressIdAndIdEngineerId(
-                    poNumber, customerOfficeId, engineerId
-            );
-
-    if (existsForSamePO) {
-        response.put("status", "info");
-        response.put("message", "This engineer is already assigned to this PO and location.");
-        return response;
-    }
-
-    // -------------------------------
-    // CHECK: Date Conflicts
-    // -------------------------------
-    List<ItemEngineerAssignment> conflicts =
-            assignmentRepository.findAssignmentsByEngineerBetweenDates(engineerId, fromDate, toDate);
-
-    if (!conflicts.isEmpty() && !forceAssign) {
-        // 🚨 Ask frontend for confirmation
-        response.put("status", "confirm");
-        response.put("message",
-                "This engineer is already assigned on one or more selected dates. Do you want to continue?");
-        return response;
-    }
-
-    // -------------------------------
-    // GENERATE DATE RANGE
-    // -------------------------------
-    List<LocalDate> assignDates = new ArrayList<>();
-    LocalDate current = fromDate;
-
-    while (!current.isAfter(toDate)) {
-        assignDates.add(current);
-        current = current.plusDays(1);
-    }
-
-    // -------------------------------
-    // SAVE ASSIGNMENT FOR EACH DATE
-    // -------------------------------
-    for (LocalDate assignDate : assignDates) {
-
-        ItemEngineerAssignmentId id =
-                new ItemEngineerAssignmentId(
-                        poNumber,
-                        customerOfficeId,
-                        engineerId,
-                        customerId,
-                        assignDate
-                );
-
-        if (!assignmentRepository.existsById(id)) {
-            ItemEngineerAssignment assignment = new ItemEngineerAssignment();
-            assignment.setId(id);
-            assignment.setAllocated(true);
-            assignment.setRemarks("Engineer assigned successfully");
-
-            assignmentRepository.save(assignment);
+        if (jobWorkIds == null || jobWorkIds.isEmpty()) {
+            response.put("status", "error");
+            response.put("message", "No job work selected for assignment.");
+            return response;
         }
+
+        if (engineerIds == null || engineerIds.isEmpty()) {
+            response.put("status", "error");
+            response.put("message", "No engineers selected for assignment.");
+            return response;
+        }
+
+        // -------------------------------
+        // GENERATE DATE RANGE
+        // -------------------------------
+        List<LocalDate> assignDates = new ArrayList<>();
+        LocalDate current = fromDate;
+        while (!current.isAfter(toDate)) {
+            assignDates.add(current);
+            current = current.plusDays(1);
+        }
+
+        // -------------------------------
+        // SAVE ASSIGNMENTS
+        // -------------------------------
+        for (String engineerId : engineerIds) {
+            for (LocalDate assignDate : assignDates) {
+
+                // Main engineer assignment
+                ItemEngineerAssignmentId mainId =
+                        new ItemEngineerAssignmentId(
+                                poNumber, customerOfficeId, engineerId, customerId, assignDate
+                        );
+
+                if (!assignmentRepository.existsById(mainId)) {
+                    ItemEngineerAssignment assignment = new ItemEngineerAssignment();
+                    assignment.setId(mainId);
+                    assignment.setAllocated(true);
+                    assignment.setRemarks("Engineer assigned successfully");
+                    assignmentRepository.save(assignment);
+                }
+
+                // Job work assignments
+                for (String jobWorkId : jobWorkIds) {
+                    EngineerJobWorkId jobId =
+                            new EngineerJobWorkId(
+                                    customerOfficeId, engineerId, poNumber, jobWorkId, assignDate
+                            );
+
+                    if (!jobWorkAssignmentRepository.existsById(jobId)) {
+                        EngineerJobWorkAssignment jobAssign = new EngineerJobWorkAssignment();
+                        jobAssign.setId(jobId);
+                        jobAssign.setRemark("Job work assigned successfully");
+                        jobWorkAssignmentRepository.save(jobAssign);
+                    }
+                }
+            }
+        }
+
+        // -------------------------------
+        // 🔥 CRITICAL FIX:
+        // Set NULL serial statuses → NOT_DONE
+        // -------------------------------
+        int updated = itemLocationRepository
+                .markNullSerialsAsNotDone(poNumber, customerOfficeId);
+
+        System.out.println("✅ Serial statuses updated to NOT_DONE: " + updated);
+
+        // Flush once
+        assignmentRepository.flush();
+        jobWorkAssignmentRepository.flush();
+
+        response.put("status", "success");
+        response.put("message", forceAssign
+                ? "Engineer assigned successfully (forced) with job work mapping."
+                : "Engineer & job work assigned successfully.");
+
+        return response;
     }
 
-    assignmentRepository.flush();
-
-    // -------------------------------
-    // UPDATE SERIAL STATUS → NOT_DONE (except REFERRED_TO_OEM)
-    // -------------------------------
-    try {
-        int updated = itemLocationRepository.markNullSerialsAsNotDone(poNumber, customerOfficeId);
-        System.out.println("✅ Updated serials to NOT_DONE: " + updated);
-    } catch (Exception e) {
-        System.err.println("⚠ Error updating serial statuses");
-        e.printStackTrace();
-    }
-
-    // -------------------------------
-    // FINAL SUCCESS RESPONSE
-    // -------------------------------
-    response.put("status", "success");
-    response.put("message", forceAssign
-            ? "Engineer assigned successfully (forced assignment)."
-            : "Engineer assigned successfully.");
-
-    return response;
-}
 
 
 
@@ -1218,52 +1322,163 @@ public Map<String, Object> saveEngineerAssignment(
      return itemLocationRepository.countSerialsForEngineerTask(poNumber, officeAddressId);
  }
 
-@Transactional(readOnly = true)
-public Map<String, Object> getTaskItemAndSerialData(String poNumber, String officeId) {
+//@Transactional(readOnly = true)
+//public Map<String, Object> getTaskItemAndSerialData(String poNumber, String officeId) {
+//
+//    if (poNumber == null || poNumber.isBlank()) {
+//        throw new IllegalArgumentException("PO Number cannot be empty");
+//    }
+//    if (officeId == null || officeId.isBlank()) {
+//        throw new IllegalArgumentException("Customer Office ID cannot be empty");
+//    }
+//
+//    Map<String, Object> response = new HashMap<>();
+//
+//    // -----------------------------------------
+//    // 1️⃣ Get Item Summary (middle table)
+//    // -----------------------------------------
+//    List<Object[]> itemRows = itemLocationRepository.fetchItemSummary(poNumber, officeId);
+//
+//    List<Map<String, Object>> itemList = itemRows.stream().map(row -> {
+//        Map<String, Object> item = new HashMap<>();
+//        item.put("stockId", row[0]);
+//        item.put("itemDescription", row[1]);
+//        item.put("quantity", row[2]);
+//        item.put("itemType", row[3]);       // ⭐ NEW: include itemType
+//        return item;
+//    }).toList();
+//
+//    response.put("items", itemList);
+//
+//    // -----------------------------------------
+//    // 2️⃣ Get All Serials (third table)
+//    // -----------------------------------------
+//    List<Object[]> serialRows = itemLocationRepository.fetchSerialDetails(poNumber, officeId);
+//
+//    List<Map<String, Object>> serialList = serialRows.stream().map(row -> {
+//        Map<String, Object> serial = new HashMap<>();
+//        serial.put("stockId", row[0]);
+//        serial.put("serialNumber", row[1]);
+//        serial.put("status", row[2] == null ? "" : row[2].toString());
+//        serial.put("itemType", row[3]);     // ⭐ NEW: include itemType
+//        return serial;
+//    }).toList();
+//
+//    response.put("serials", serialList);
+//
+//    return response;
+//}
+//[[[[[[[[[[[[commented on jan 1 26]]]]]]]]]]]]
+ 
+ @Transactional(readOnly = true)
+ public Map<String, Object> getTaskItemAndSerialData(
+         String poNumber,
+         String officeId,
+         String engineerId) {
 
-    if (poNumber == null || poNumber.isBlank()) {
-        throw new IllegalArgumentException("PO Number cannot be empty");
-    }
-    if (officeId == null || officeId.isBlank()) {
-        throw new IllegalArgumentException("Customer Office ID cannot be empty");
-    }
+     if (poNumber == null || poNumber.isBlank()) {
+         throw new IllegalArgumentException("PO Number cannot be empty");
+     }
+     if (officeId == null || officeId.isBlank()) {
+         throw new IllegalArgumentException("Customer Office ID cannot be empty");
+     }
+     if (engineerId == null || engineerId.isBlank()) {
+         throw new IllegalArgumentException("Engineer ID cannot be empty");
+     }
 
-    Map<String, Object> response = new HashMap<>();
+     Map<String, Object> response = new HashMap<>();
 
-    // -----------------------------------------
-    // 1️⃣ Get Item Summary (middle table)
-    // -----------------------------------------
-    List<Object[]> itemRows = itemLocationRepository.fetchItemSummary(poNumber, officeId);
+     // =========================================================
+     // 1️⃣ PRODUCT ITEMS (existing logic – unchanged)
+     // =========================================================
+     List<Object[]> itemRows =
+             itemLocationRepository.fetchItemSummary(poNumber, officeId);
 
-    List<Map<String, Object>> itemList = itemRows.stream().map(row -> {
-        Map<String, Object> item = new HashMap<>();
-        item.put("stockId", row[0]);
-        item.put("itemDescription", row[1]);
-        item.put("quantity", row[2]);
-        item.put("itemType", row[3]);       // ⭐ NEW: include itemType
-        return item;
-    }).toList();
+     List<Map<String, Object>> itemList = itemRows.stream().map(row -> {
+         Map<String, Object> item = new HashMap<>();
+         item.put("stockId", row[0]);
+         item.put("itemDescription", row[1]);
+         item.put("quantity", row[2]);
+         return item;
+     }).toList();
 
-    response.put("items", itemList);
+     response.put("items", itemList);
 
-    // -----------------------------------------
-    // 2️⃣ Get All Serials (third table)
-    // -----------------------------------------
-    List<Object[]> serialRows = itemLocationRepository.fetchSerialDetails(poNumber, officeId);
+     // =========================================================
+     // 2️⃣ SERIAL DETAILS (existing logic – unchanged)
+     // =========================================================
+     List<Object[]> serialRows =
+             itemLocationRepository.fetchSerialDetails(poNumber, officeId);
 
-    List<Map<String, Object>> serialList = serialRows.stream().map(row -> {
-        Map<String, Object> serial = new HashMap<>();
-        serial.put("stockId", row[0]);
-        serial.put("serialNumber", row[1]);
-        serial.put("status", row[2] == null ? "" : row[2].toString());
-        serial.put("itemType", row[3]);     // ⭐ NEW: include itemType
-        return serial;
-    }).toList();
+     List<Map<String, Object>> serialList = serialRows.stream().map(row -> {
+         Map<String, Object> serial = new HashMap<>();
+         serial.put("stockId", row[0]);
+         serial.put("serialNumber", row[1]);
+         serial.put("status", row[2] == null ? "" : row[2].toString());
+         return serial;
+     }).toList();
 
-    response.put("serials", serialList);
+     response.put("serials", serialList);
 
-    return response;
-}
+     // =========================================================
+     // 3️⃣ JOB WORK FETCH (🔥 NEW LOGIC)
+     // =========================================================
+  // =========================================================
+  // 3️⃣ JOB WORK FETCH (with completion date)
+  // =========================================================
+  List<EngineerJobWorkAssignment> assignments =
+          jobWorkAssignmentRepository
+                  .findByIdPoNumberAndIdOfficeIdAndIdEngineerId(
+                          poNumber, officeId, engineerId);
+
+  // 🔹 Build map: jobWorkId → completionDate
+  Map<String, LocalDate> completionDateMap =
+          assignments.stream()
+                  .collect(Collectors.toMap(
+                          a -> a.getId().getJobWorkId(),
+                          EngineerJobWorkAssignment::getCompletionDate,
+                          (a, b) -> a   // in case of duplicates
+                  ));
+
+  if (!assignments.isEmpty()) {
+
+      List<String> jobWorkIds = assignments.stream()
+              .map(a -> a.getId().getJobWorkId())
+              .distinct()
+              .toList();
+
+      List<AnalysisJobWork> jobWorks =
+              analysisJobWorkRepository.findByJobWorkIdIn(jobWorkIds);
+
+      List<JobWorkSummaryDto> jobWorkDtos = jobWorks.stream()
+              .map(jw -> {
+                  JobWorkSummaryDto dto = new JobWorkSummaryDto();
+
+                  dto.setJobWorkId(jw.getJobWorkId());
+                  dto.setSno(jw.getSno());
+                  dto.setDescription(jw.getDescription());
+                  dto.setTentativeStartDate(jw.getTentativeStartDate());
+                  dto.setTentativeEndDate(jw.getTentativeDate());
+                  dto.setEstimatedPrice(jw.getEstimatedPrice());
+
+                  // 🔥 IMPORTANT: set saved completion date
+                  dto.setCompletionDate(
+                          completionDateMap.get(jw.getJobWorkId())
+                  );
+
+                  return dto;
+              })
+              .toList();
+
+      response.put("jobWorks", jobWorkDtos);
+
+  } else {
+      response.put("jobWorks", List.of());
+  }
+
+
+     return response;
+ }
 
 
  @Transactional(readOnly = true)
@@ -1938,6 +2153,7 @@ public Map<String, Object> getStatusSummaryWithJobWork(String poNumber, String c
 
         jobWorkList = jobs.stream().map(j -> {
             Map<String, Object> job = new HashMap<>();
+            job.put("jobWorkId", j.getJobWorkId());            // <-- ADDED
             job.put("sno", j.getSno());
             job.put("description", j.getDescription());
             job.put("startDate", j.getTentativeStartDate());
@@ -1952,6 +2168,7 @@ public Map<String, Object> getStatusSummaryWithJobWork(String poNumber, String c
 
     return response;
 }
+
 
 
 

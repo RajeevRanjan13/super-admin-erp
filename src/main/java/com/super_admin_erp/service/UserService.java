@@ -61,7 +61,7 @@ public class UserService {
     	System.out.println("=========================================");
         String url = "jdbc:postgresql://localhost:5432/" + "ignitia_db";
         String dbuser = "postgres";
-        String password = "1234";
+        String password = "S0ft@321";
 
         String insertQuery = "INSERT INTO user_management (is_Active,password,"
         		+ "company_id,company_name,db_name,phone_number,"
@@ -195,7 +195,7 @@ public class UserService {
     	 // 1. Connection URL pointing to the correct database
         String url = "jdbc:postgresql://localhost:5432/" + companyDbName;
         String db_username = "postgres";  // Your database username
-        String password = "1234";  // Your database password
+        String password = "S0ft@321";  // Your database password
 
         String company_id_sql="Select company_id from company_management where company_name=?";
         

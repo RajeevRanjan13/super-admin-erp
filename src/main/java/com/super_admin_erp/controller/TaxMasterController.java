@@ -26,8 +26,8 @@ public class TaxMasterController extends BaseController{
 	@Autowired
     private DataSourceConfig dataSourceConfig;
 	
-@Autowired
-private TaxMasterService taxMasterService;
+    @Autowired
+    private TaxMasterService taxMasterService;
 	
 	 @Autowired
 	    private TaxMasterRepository repo;

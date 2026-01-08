@@ -2,15 +2,8 @@ package com.super_admin_erp.config;
 
 import java.util.Optional;
 
-
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.context.annotation.Bean;
-import org.springframework.jdbc.datasource.LazyConnectionDataSourceProxy;
-import org.springframework.orm.jpa.EntityManagerFactoryAccessor;
-import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
-
-import com.super_admin_erp.config.SecurityConfig;
 //org.springframework.security.crypto.password.PasswordEncoder;
 //import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 //import org.springframework.security.crypto.password.PasswordEncoder;
@@ -22,8 +15,6 @@ import com.super_admin_erp.model.UserManagement;
 import com.super_admin_erp.repository.UserManagementRepository;
 
 import jakarta.servlet.http.HttpServletRequest;
-
-import com.super_admin_erp.config.SecurityConfig.*;
 
 
 @Service

@@ -4,40 +4,24 @@ import java.io.IOException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Optional;
 
-import org.hibernate.bytecode.internal.bytebuddy.PrivateAccessorException;
-import org.modelmapper.internal.bytebuddy.dynamic.scaffold.MethodRegistry.Handler.ForAbstractMethod;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RequestPart;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.multipart.MultipartFile;
 
-import com.adobe.internal.xmp.impl.Base64;
-import com.super_admin_erp.config.DataSourceConfig;
-import com.super_admin_erp.config.DatabaseContextHolder;
-import com.super_admin_erp.dto.CompanyDbResponse;
 import com.super_admin_erp.model.CompanyMaster;
-
-import com.super_admin_erp.model.UserCompany;
-import com.super_admin_erp.payLoad.ApiResponse;
 import com.super_admin_erp.repository.CompanyMasterRepository;
-import com.super_admin_erp.repository.UserCompanyRepository;
 import com.super_admin_erp.service.CompanyManagementService;
 import com.super_admin_erp.service.CompanyMasterService;
-
-import jakarta.servlet.http.HttpServletRequest;
-
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 
 
 @RestController

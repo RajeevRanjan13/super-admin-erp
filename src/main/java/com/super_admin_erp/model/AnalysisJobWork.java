@@ -21,7 +21,7 @@ public class AnalysisJobWork {
 
 	@Id
     @Column(name = "job_work_id", nullable = false, unique = true, length = 10)
-    private String JobWorkId;
+    private String jobWorkId;
 	// id= AJ1,AJ2.....
 	 @Column(name = "sno", nullable = false)
 	 private int Sno;

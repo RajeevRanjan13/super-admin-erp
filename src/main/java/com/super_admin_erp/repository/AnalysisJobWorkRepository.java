@@ -17,4 +17,6 @@ public interface AnalysisJobWorkRepository extends JpaRepository<AnalysisJobWork
 
     @Query("SELECT j FROM AnalysisJobWork j WHERE j.analysisPO.analysisId = :analysisId ORDER BY j.Sno ASC")
     List<AnalysisJobWork> findByAnalysisId(@Param("analysisId") String analysisId);
+    
+    List<AnalysisJobWork> findByJobWorkIdIn(List<String> jobWorkIds);
 }

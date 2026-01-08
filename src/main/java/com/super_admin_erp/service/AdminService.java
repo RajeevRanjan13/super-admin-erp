@@ -77,7 +77,7 @@ public class AdminService {
 	    	
 	    	 String url = "jdbc:postgresql://localhost:5432/" + "test_db";
 	         String db_username = "postgres";  // Your database username
-	         String password = "1234";  // Your database password
+	         String password = "S0ft@123";  // Your database password
 	    	 
 	    	 
 	        try (Connection connection = DriverManager.getConnection(url, db_username, password);
@@ -135,7 +135,7 @@ public class AdminService {
 	    	 // 1. Connection URL pointing to the correct database
 	        String url = "jdbc:postgresql://localhost:5432/" + companyDbName;
 	        String user = "postgres";  // Your database username
-	        String password = "1234";  // Your database password
+	        String password = "S0ft@123";  // Your database password
 
 	        String sql = "INSERT INTO admin " +
 	                     "(id, admin_name, company_name, password, admin_email, company_id) " +
@@ -246,7 +246,7 @@ public class AdminService {
 	       	 // 1. Connection URL pointing to the correct database
 		        String url = "jdbc:postgresql://localhost:5432/" + company.getDbName();
 		        String user = "postgres";  // Your database username
-		        String password = "1234";  // Your database password
+		        String password = "S0ft@123";  // Your database password
 
 		        String sql = "INSERT INTO users " +
 		                     "(user_name, designation, phone_code, email, phone_number,password,user_type) " +

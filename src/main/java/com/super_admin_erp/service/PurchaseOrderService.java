@@ -726,9 +726,18 @@ public class PurchaseOrderService {
 
 				// ID auto-generated (no need to set)
 				detail.setPoItemId(amc.getPoItemId());
-				detail.setCombinedPoItemId(amc.getCombinedPoItemId());
+			///	detail.setCombinedPoItemId(amc.getCombinedPoItemId());
 				detail.setSno(amc.getSno());
+			///	detail.setCombinedSno(amc.getCombinedSno());
+				
+				if(amc.getCombinedPoItemId() != null) {
+				detail.setCombinedPoItemId(amc.getCombinedPoItemId());
 				detail.setCombinedSno(amc.getCombinedSno());
+				}
+				else {
+					detail.setCombinedPoItemId(amc.getPoItemId());
+					detail.setCombinedSno(String.valueOf(amc.getSno()));
+				}
 				detail.setDescription(amc.getDescription());
 				detail.setQuantity(amc.getQuantity());
 				detail.setUnitPrice(amc.getUnitPrice());
@@ -748,9 +757,17 @@ public class PurchaseOrderService {
 
 				// ID auto-generated (skip manually setting ID)
 				detail.setPoItemId(item.getPoItemId());
-				detail.setCombinedPoItemId(item.getCombinedPoItemId());
+				
 				detail.setSno(item.getSno());
+				System.out.println(item);
+				if(item.getCombinedPoItemId() != null) {
+				detail.setCombinedPoItemId(item.getCombinedPoItemId());
 				detail.setCombinedSno(item.getCombinedSno());
+				}
+				else {
+					detail.setCombinedPoItemId(item.getPoItemId());
+					detail.setCombinedSno(String.valueOf(item.getSno()));
+				}
 
 				detail.setUnitPrice(item.getUnitPrice());
 				detail.setQuantity(item.getQuantity());

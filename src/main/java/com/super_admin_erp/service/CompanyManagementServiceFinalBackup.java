@@ -84,7 +84,7 @@ public class CompanyManagementServiceFinalBackup {
 //        public void saveCompanyBasicInfoToNewDatabase(Long companyId, String companyName, byte[] logo, String dbName) {
             String url = "jdbc:postgresql://localhost:5432/" + dbName;
             String user = "postgres";
-            String password = "1234";
+            String password = "S0ft@321";
 
             String insertQuery = "INSERT INTO user_company (id, company_name,corporateofficeadd1,corporateofficeadd2,corporateofficecountrycode,corporateofficecountryname,corporateofficedistrict,corporateofficephone,corporateofficepincode,corporateofficestate,etenderid,email,gemid,gstin, logo,pannumber,registeredofficeadd1,registeredofficeadd2,registeredofficecountrycode,registeredofficecountryname,registeredofficedistrict,registeredofficephone,registeredofficepincode,registeredofficestate,isActive) VALUES (?, ?, ?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
 
@@ -155,7 +155,7 @@ public class CompanyManagementServiceFinalBackup {
         // Define JDBC connection string to connect to the new database
         String url = "jdbc:postgresql://localhost:5432/" + dbName;
         String user = "postgres";  // Replace with your database username
-        String password = "1234";  // Replace with your database password
+        String password = "S0ft@321";  // Replace with your database password
 
         // Create a new connection to the new database
         try (Connection connection = DriverManager.getConnection(url, user, password);
@@ -968,7 +968,7 @@ CREATE TABLE IF NOT EXISTS public.dashboard_menu
         // Define JDBC connection string to connect to the new database
         String url = "jdbc:postgresql://localhost:5432/" + dbName;
         String user = "postgres";  // Replace with your database username
-        String password = "1234";  // Replace with your database password
+        String password = "S0ft@321";  // Replace with your database password
 
         // Create a new connection to the new database
         try (Connection connection1 = DriverManager.getConnection(url, user, password);

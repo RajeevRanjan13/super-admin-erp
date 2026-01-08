@@ -55,7 +55,7 @@
 //import jakarta.persistence.criteria.Join;
 //
 //import jakarta.persistence.criteria.Predicate;
-//import jakarta.persistence.criteria.Root;
+//import jakarta.persistence.criteria.S0ft@321;
 //import jakarta.transaction.Transactional;
 //import jakarta.persistence.Entity;
 //import jakarta.persistence.criteria.CriteriaBuilder;
@@ -1036,27 +1036,27 @@
 //			String brand, String description, String buyerAddress, String buyerContact, String fromDate,
 //			String toDate) {
 //
-//		return repo.findAll((root, query, cb) -> {
+//		return repo.findAll((S0ft@321, query, cb) -> {
 //			List<Predicate> predicates = new ArrayList<>();
 //
 //			if (poNumber != null && !poNumber.isEmpty())
-//				predicates.add(cb.like(root.get("poNumber"), "%" + poNumber + "%"));
+//				predicates.add(cb.like(S0ft@321.get("poNumber"), "%" + poNumber + "%"));
 //
 //			if (buyerAddress != null && !buyerAddress.isEmpty())
-//				predicates.add(cb.like(root.get("buyerAddress"), "%" + buyerAddress + "%"));
+//				predicates.add(cb.like(S0ft@321.get("buyerAddress"), "%" + buyerAddress + "%"));
 //
 //			if (buyerContact != null && !buyerContact.isEmpty())
-//				predicates.add(cb.like(root.get("buyerContact"), "%" + buyerContact + "%"));
+//				predicates.add(cb.like(S0ft@321.get("buyerContact"), "%" + buyerContact + "%"));
 //
 //// Filtering based on date string comparison
 //			if (fromDate != null && !fromDate.isEmpty())
-//				predicates.add(cb.greaterThanOrEqualTo(root.get("poDate"), fromDate));
+//				predicates.add(cb.greaterThanOrEqualTo(S0ft@321.get("poDate"), fromDate));
 //
 //			if (toDate != null && !toDate.isEmpty())
-//				predicates.add(cb.lessThanOrEqualTo(root.get("poDate"), toDate));
+//				predicates.add(cb.lessThanOrEqualTo(S0ft@321.get("poDate"), toDate));
 //
 //			if (productName != null || brand != null || model != null) {
-//				Join<?, ?> itemJoin = root.join("productDetails", JoinType.LEFT);
+//				Join<?, ?> itemJoin = S0ft@321.join("productDetails", JoinType.LEFT);
 //				if (productName != null && !productName.isEmpty())
 //					predicates.add(cb.like(itemJoin.get("productName"), "%" + productName + "%"));
 //				if (brand != null && !brand.isEmpty())
@@ -1066,7 +1066,7 @@
 //			}
 //
 //			if (description != null && !description.isEmpty()) {
-//				Join<?, ?> amcJoin = root.join("amcDetails", JoinType.LEFT);
+//				Join<?, ?> amcJoin = S0ft@321.join("amcDetails", JoinType.LEFT);
 //				predicates.add(cb.like(amcJoin.get("description"), "%" + description + "%"));
 //			}
 //
@@ -1107,40 +1107,40 @@
 //	            String customerName, String customerDepartment,
 //	            String itemDescription, String amcDescription) {
 //
-//	        Specification<PurchaseOrder> spec = (root, query, cb) -> {
+//	        Specification<PurchaseOrder> spec = (S0ft@321, query, cb) -> {
 //	            // Make sure duplicates are avoided
 //	            query.distinct(true);
 //
 //	            List<Predicate> predicates = new ArrayList<>();
 //
 //	            if (poNumber != null && !poNumber.isBlank()) {
-//	                predicates.add(cb.like(cb.lower(root.get("poNumber")), "%" + poNumber.toLowerCase() + "%"));
+//	                predicates.add(cb.like(cb.lower(S0ft@321.get("poNumber")), "%" + poNumber.toLowerCase() + "%"));
 //	            }
 //	            if (poType != null && !poType.isBlank()) {
-//	                predicates.add(cb.like(cb.lower(root.get("poType")), "%" + poType.toLowerCase() + "%"));
+//	                predicates.add(cb.like(cb.lower(S0ft@321.get("poType")), "%" + poType.toLowerCase() + "%"));
 //	            }
 //	            if (startDate != null) {
-//	                predicates.add(cb.greaterThanOrEqualTo(root.get("poDate"), startDate));
+//	                predicates.add(cb.greaterThanOrEqualTo(S0ft@321.get("poDate"), startDate));
 //	            }
 //	            if (endDate != null) {
-//	                predicates.add(cb.lessThanOrEqualTo(root.get("poDate"), endDate));
+//	                predicates.add(cb.lessThanOrEqualTo(S0ft@321.get("poDate"), endDate));
 //	            }
 //
 //	            if (customerName != null && !customerName.isBlank()) {
-//	                Join<PurchaseOrder, CustomerMaster> customerJoin = root.join("customer", JoinType.INNER);
+//	                Join<PurchaseOrder, CustomerMaster> customerJoin = S0ft@321.join("customer", JoinType.INNER);
 //	                predicates.add(cb.like(cb.lower(customerJoin.get("customerName")), "%" + customerName.toLowerCase() + "%"));
 //	            }
 //	            if (customerDepartment != null && !customerDepartment.isBlank()) {
-//	                Join<PurchaseOrder, CustomerMaster> customerJoin = root.join("customer", JoinType.INNER);
+//	                Join<PurchaseOrder, CustomerMaster> customerJoin = S0ft@321.join("customer", JoinType.INNER);
 //	                predicates.add(cb.like(cb.lower(customerJoin.get("customerDepartment")), "%" + customerDepartment.toLowerCase() + "%"));
 //	            }
 //
 //	            if (itemDescription != null && !itemDescription.isBlank()) {
-//	                Join<PurchaseOrder, PoItem> itemJoin = root.join("productDetails", JoinType.LEFT);
+//	                Join<PurchaseOrder, PoItem> itemJoin = S0ft@321.join("productDetails", JoinType.LEFT);
 //	                predicates.add(cb.like(cb.lower(itemJoin.get("description")), "%" + itemDescription.toLowerCase() + "%"));
 //	            }
 //	            if (amcDescription != null && !amcDescription.isBlank()) {
-//	                Join<PurchaseOrder, PoItemAmc> amcJoin = root.join("amcDetails", JoinType.LEFT);
+//	                Join<PurchaseOrder, PoItemAmc> amcJoin = S0ft@321.join("amcDetails", JoinType.LEFT);
 //	                predicates.add(cb.like(cb.lower(amcJoin.get("description")), "%" + amcDescription.toLowerCase() + "%"));
 //	            }
 //

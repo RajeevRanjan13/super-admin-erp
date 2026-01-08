@@ -159,6 +159,7 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -183,7 +184,6 @@ import com.super_admin_erp.dto.EngineerTaskResponse;
 import com.super_admin_erp.dto.ItemDetailsDto;
 import com.super_admin_erp.dto.ItemLocationRequestDto;
 import com.super_admin_erp.dto.ItemLocationResponseDto;
-import com.super_admin_erp.dto.ItemStatusSummary;
 import com.super_admin_erp.dto.OemWorkResponseDto;
 import com.super_admin_erp.dto.OemWorkUpdateDto;
 import com.super_admin_erp.dto.SerialStatusUpdate;
@@ -322,65 +322,90 @@ public class ItemLocationController extends BaseController {
     // ============================================================
     // 3️⃣ Assign Engineer to PO
     // ============================================================
-@PostMapping("/assign-engineer")
-public ResponseEntity<?> assignEngineer(@RequestBody Map<String, String> request,
-                                        HttpServletRequest httpRequest) {
-    try {
-        setDatabaseContextFromHeader(httpRequest);
+    @PostMapping("/assign-engineer")
+    public ResponseEntity<?> assignEngineer(@RequestBody Map<String, Object> request,
+                                            HttpServletRequest httpRequest) {
+        try {
+            // Set DB context if multi-tenancy is used
+            setDatabaseContextFromHeader(httpRequest);
 
-        // Extract request fields
-        String poNumber = request.get("poNumber");
-        String customerId = request.get("customerId");
-        String customerOfficeId = request.get("customerOfficeId");
-        String engineerId = request.get("engineerId");
-        String fromDateStr = request.get("fromDate");
-        String toDateStr = request.get("toDate");
+            // Required fields
+            String poNumber = (String) request.get("poNumber");
+            String customerId = (String) request.get("customerId");
+            String customerOfficeId = (String) request.get("customerOfficeId");
+            String fromDateStr = (String) request.get("fromDate");
+            String toDateStr = (String) request.get("toDate");
+            boolean forceAssign = Boolean.parseBoolean(String.valueOf(request.getOrDefault("forceAssign", "false")));
 
-        // NEW → read "forceAssign" flag (optional)
-        boolean forceAssign = Boolean.parseBoolean(request.getOrDefault("forceAssign", "false"));
+            // -------------------------------
+            // Parse engineers (can be single or multiple)
+            // -------------------------------
+            List<String> engineerIds = new ArrayList<>();
+            Object engineersObj = request.get("engineerIds"); // expects a list of ids
+            if (engineersObj instanceof List<?>) {
+                for (Object obj : (List<?>) engineersObj) {
+                    engineerIds.add(String.valueOf(obj));
+                }
+            } else if (request.get("engineerId") != null) {
+                // fallback to single engineerId
+                engineerIds.add((String) request.get("engineerId"));
+            }
 
-        // Validate required inputs
-        if (poNumber == null || engineerId == null || customerOfficeId == null
-                || fromDateStr == null || toDateStr == null) {
+            // -------------------------------
+            // Parse job work IDs (must be a list)
+            // -------------------------------
+            List<String> jobWorkIds = new ArrayList<>();
+            Object jobWorksObj = request.get("jobWorkIds");
+            if (jobWorksObj instanceof List<?>) {
+                for (Object obj : (List<?>) jobWorksObj) {
+                    jobWorkIds.add(String.valueOf(obj));
+                }
+            }
+
+            // Validate required fields
+            if (poNumber == null || customerOfficeId == null || fromDateStr == null || toDateStr == null
+                    || engineerIds.isEmpty() || jobWorkIds.isEmpty()) {
+                return ResponseEntity.badRequest().body(Map.of(
+                        "status", "error",
+                        "message", "Missing one or more required fields: poNumber, customerOfficeId, fromDate, toDate, engineerIds, jobWorkIds"
+                ));
+            }
+
+            LocalDate fromDate = LocalDate.parse(fromDateStr);
+            LocalDate toDate = LocalDate.parse(toDateStr);
+
+            // Call service method
+            Map<String, Object> result = itemLocationService.saveEngineerAssignment(
+                    poNumber,
+                    customerId,
+                    customerOfficeId,
+                    engineerIds,   // 🔹 now passing list of engineers
+                    fromDate,
+                    toDate,
+                    forceAssign,
+                    jobWorkIds     // 🔹 list of job work IDs
+            );
+
+            return ResponseEntity.ok(result);
+
+        } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(Map.of(
-                "status", "error",
-                "message", "Missing one or more required fields in the request body."
+                    "status", "error",
+                    "message", "Input Error: " + e.getMessage()
             ));
+
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.internalServerError().body(Map.of(
+                    "status", "error",
+                    "message", "Error assigning engineer: " + e.getMessage()
+            ));
+
+        } finally {
+            clearDatabaseContext();
         }
-
-        LocalDate fromDate = LocalDate.parse(fromDateStr);
-        LocalDate toDate = LocalDate.parse(toDateStr);
-
-        // Call service (now supports forceAssign)
-        Map<String, Object> result = itemLocationService.saveEngineerAssignment(
-                poNumber,
-                customerId,
-                customerOfficeId,
-                engineerId,
-                fromDate,
-                toDate,
-                forceAssign // NEW
-        );
-
-        return ResponseEntity.ok(result);
-
-    } catch (IllegalArgumentException e) {
-        return ResponseEntity.badRequest().body(Map.of(
-            "status", "error",
-            "message", "Input Error: " + e.getMessage()
-        ));
-
-    } catch (Exception e) {
-        e.printStackTrace();
-        return ResponseEntity.internalServerError().body(Map.of(
-            "status", "error",
-            "message", "Error assigning engineer: " + e.getMessage()
-        ));
-
-    } finally {
-        clearDatabaseContext();
     }
-}
+
 
 
     // ============================================================
@@ -647,16 +672,25 @@ public ResponseEntity<?> assignEngineer(@RequestBody Map<String, String> request
 
          String poNumber = payload.get("poNumber");
          String officeId = payload.get("officeId");
+         String engineerId = payload.get("engineerId");
 
-         if (poNumber == null || officeId == null) {
+         if (poNumber == null || poNumber.isBlank()
+                 || officeId == null || officeId.isBlank()
+                 || engineerId == null || engineerId.isBlank()) {
+
              return ResponseEntity.badRequest().body(Map.of(
                      "status", "error",
-                     "message", "Missing poNumber or officeId"
+                     "message", "poNumber, officeId and engineerId are required"
              ));
          }
 
+         // ✅ SINGLE service call (products + serials + job works)
          Map<String, Object> response =
-                 itemLocationService.getTaskItemAndSerialData(poNumber, officeId);
+                 itemLocationService.getTaskItemAndSerialData(
+                         poNumber,
+                         officeId,
+                         engineerId
+                 );
 
          return ResponseEntity.ok(response);
 
@@ -675,6 +709,7 @@ public ResponseEntity<?> assignEngineer(@RequestBody Map<String, String> request
          clearDatabaseContext();
      }
  }
+
 
 //============================================================
 //🆕 Save Installation Status + Installation Log Creation
